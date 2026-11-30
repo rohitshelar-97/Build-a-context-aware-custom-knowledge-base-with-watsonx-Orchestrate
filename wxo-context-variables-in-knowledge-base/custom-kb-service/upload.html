@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Upload — watsonx Knowledge Base</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, "Segoe UI", sans-serif; background: #f4f4f4; color: #1f2328; font-size: 14px; }
+
+    /* ── Layout ── */
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar { width: 260px; background: #161616; color: #f4f4f4; padding: 24px 16px; flex-shrink: 0; }
+    .main    { flex: 1; padding: 32px 36px; max-width: 860px; }
+
+    /* ── Sidebar ── */
+    .sidebar h1  { font-size: 15px; font-weight: 700; color: #78a9ff; margin-bottom: 4px; }
+    .sidebar .sub { font-size: 11px; color: #8d8d8d; margin-bottom: 20px; }
+    .sidebar h2  { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #8d8d8d; margin: 20px 0 8px; }
+    .nav-link    { display: block; padding: 8px 10px; border-radius: 4px; color: #c6c6c6; font-size: 13px; text-decoration: none; cursor: pointer; margin-bottom: 2px; }
+    .nav-link:hover, .nav-link.active { background: #262626; color: #fff; }
+    .stat-box    { background: #262626; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; }
+    .stat-box .num  { font-size: 26px; font-weight: 700; color: #78a9ff; }
+    .stat-box .lbl  { font-size: 11px; color: #8d8d8d; }
+
+    /* ── Page titles ── */
+    .page { display: none; }
+    .page.active { display: block; }
+    h2.page-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .page-desc    { font-size: 13px; color: #57606a; margin-bottom: 24px; }
+
+    /* ── Card ── */
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 24px; margin-bottom: 20px; }
+
+    /* ── Form ── */
+    .form-row  { display: flex; gap: 16px; margin-bottom: 16px; }
+    .form-row .field { flex: 1; }
+    .field     { margin-bottom: 16px; }
+    label      { display: block; font-size: 12px; font-weight: 600; color: #57606a; margin-bottom: 5px; text-transform: uppercase; letter-spacing: .04em; }
+    input[type=text], textarea, select {
+      width: 100%; padding: 9px 12px; border: 1px solid #d0d7de; border-radius: 6px;
+      font-size: 14px; font-family: inherit; color: #1f2328; background: #fff;
+      transition: border-color .15s;
+    }
+    input[type=text]:focus, textarea:focus, select:focus {
+      outline: none; border-color: #0F3460; box-shadow: 0 0 0 3px rgba(15,52,96,.12);
+    }
+    textarea   { resize: vertical; min-height: 110px; line-height: 1.6; }
+    .hint      { font-size: 11px; color: #8d8d8d; margin-top: 4px; }
+    .required  { color: #c00000; }
+
+    /* ── Buttons ── */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 20px; border-radius: 6px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; transition: background .15s; }
+    .btn-primary  { background: #0F3460; color: #fff; }
+    .btn-primary:hover  { background: #1a4a7a; }
+    .btn-danger   { background: #c00000; color: #fff; font-size: 12px; padding: 5px 12px; }
+    .btn-danger:hover   { background: #a00000; }
+    .btn-secondary { background: #f7f8fa; color: #1f2328; border: 1px solid #d0d7de; }
+    .btn-secondary:hover { background: #e9ecef; }
+
+    /* ── Alerts ── */
+    .alert { padding: 12px 16px; border-radius: 6px; font-size: 13px; margin-bottom: 16px; display: none; }
+    .alert.success { background: #dcfce7; color: #15803d; border: 1px solid #86efac; display: block; }
+    .alert.error   { background: #fef2f2; color: #c00000; border: 1px solid #fca5a5; display: block; }
+    .alert.info    { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; display: block; }
+
+    /* ── Documents table ── */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th    { background: #f7f8fa; padding: 9px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid #e5e7eb; color: #57606a; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+    td    { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+    tr:hover td { background: #fafafa; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+    .badge-blue   { background: #dbeafe; color: #1d4ed8; }
+    .badge-green  { background: #dcfce7; color: #15803d; }
+    .badge-gray   { background: #f1f5f9; color: #475569; }
+    .badge-public { background: #fef9c3; color: #854d0e; }
+    .empty-state  { text-align: center; padding: 40px; color: #8d8d8d; font-size: 14px; }
+
+    /* ── Score bar ── */
+    .score-bar { display: flex; align-items: center; gap: 8px; }
+    .score-bg  { flex: 1; background: #e5e7eb; border-radius: 4px; height: 6px; }
+    .score-fill { height: 6px; border-radius: 4px; background: #0F3460; }
+
+    /* ── Search test panel ── */
+    .search-result { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px 14px; margin-bottom: 10px; }
+    .search-result .doc-title { font-weight: 600; color: #0F3460; margin-bottom: 4px; }
+    .search-result .doc-body  { font-size: 13px; color: #57606a; margin-bottom: 6px; }
+    .search-result .doc-meta  { font-size: 11px; color: #8d8d8d; }
+
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%; animation: spin .6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ── SIDEBAR ── -->
+  <div class="sidebar">
+    <h1>KB Document Manager</h1>
+    <div class="sub">IBM watsonx Orchestrate</div>
+
+    <h2>Navigation</h2>
+    <a class="nav-link active" onclick="showPage('upload')">➕  Upload Document</a>
+    <a class="nav-link" onclick="showPage('list')">📄  View All Documents</a>
+    <a class="nav-link" onclick="showPage('test')">🔍  Test Search</a>
+
+    <h2>Live Stats</h2>
+    <div class="stat-box">
+      <div class="num" id="stat-total">—</div>
+      <div class="lbl">Total Documents</div>
+    </div>
+
+    <h2>Service</h2>
+    <div style="font-size:11px;color:#8d8d8d;line-height:1.8">
+      <div id="service-status">⟳ Checking...</div>
+      <div style="margin-top:4px">http://localhost:8000</div>
+    </div>
+  </div>
+
+  <!-- ── MAIN CONTENT ── -->
+  <div class="main">
+
+    <!-- PAGE: UPLOAD -->
+    <div class="page active" id="page-upload">
+      <h2 class="page-title">Upload a Document</h2>
+      <p class="page-desc">Add a new document to the knowledge base. The AI agent will be able to find and use it immediately after upload.</p>
+
+      <div id="upload-alert" class="alert"></div>
+
+      <div class="card">
+        <form id="upload-form" onsubmit="uploadDocument(event)">
+
+          <div class="form-row">
+            <div class="field">
+              <label>Project ID <span class="required">*</span></label>
+              <input type="text" id="f-project" placeholder="e.g. proj-42" />
+              <div class="hint">Leave blank to make this document public (visible to everyone).</div>
+            </div>
+            <div class="field">
+              <label>Customer ID <span class="required">*</span></label>
+              <input type="text" id="f-customer" placeholder="e.g. cust-99" />
+              <div class="hint">Leave blank to make this document public.</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Document Title <span class="required">*</span></label>
+            <input type="text" id="f-title" placeholder="e.g. Q1 Project Plan" required />
+            <div class="hint">This is shown as the citation title when the AI answers a question.</div>
+          </div>
+
+          <div class="field">
+            <label>Document Content <span class="required">*</span></label>
+            <textarea id="f-body" placeholder="Paste or type the full text content of your document here. The AI reads this text to answer questions. The more detail you include, the better the AI's answers will be." required></textarea>
+            <div class="hint">Write complete sentences. Include keywords people would search for.</div>
+          </div>
+
+          <div class="field">
+            <label>Document URL</label>
+            <input type="text" id="f-url" placeholder="https://your-company.com/documents/my-doc" />
+            <div class="hint">Link to the original document. Shown in AI citations. Optional.</div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label>Source</label>
+              <select id="f-source">
+                <option value="manual_upload">Manual Upload</option>
+                <option value="sharepoint">SharePoint</option>
+                <option value="confluence">Confluence</option>
+                <option value="servicenow">ServiceNow</option>
+                <option value="jira">Jira</option>
+                <option value="google_drive">Google Drive</option>
+                <option value="email">Email</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Relevance Score (0.0 – 1.0)</label>
+              <input type="text" id="f-score" value="0.90" placeholder="0.90" />
+              <div class="hint">Higher score = shown earlier in search results.</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:center;margin-top:8px">
+            <button type="submit" class="btn btn-primary" id="upload-btn">
+              Upload Document
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="clearForm()">Clear</button>
+          </div>
+
+        </form>
+      </div>
+
+      <div class="card" style="background:#eff6ff;border-color:#bfdbfe">
+        <div style="font-size:13px;color:#1d4ed8;font-weight:600;margin-bottom:8px">ℹ️  How Documents Work</div>
+        <div style="font-size:13px;color:#1e40af;line-height:1.7">
+          Documents uploaded here are stored in memory and <strong>available immediately</strong> to the AI agent.<br>
+          They will be lost when the Python service restarts. To save permanently, add them to <code>main.py</code>.<br>
+          Leave <strong>Project ID</strong> and <strong>Customer ID</strong> blank to make a document visible to <strong>all users</strong>.
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: LIST -->
+    <div class="page" id="page-list">
+      <h2 class="page-title">All Documents</h2>
+      <p class="page-desc">Every document currently in the knowledge base. Documents marked Public are visible to all users regardless of project or customer.</p>
+
+      <div style="display:flex;gap:12px;margin-bottom:16px">
+        <button class="btn btn-secondary" onclick="loadDocuments()">↻ Refresh</button>
+      </div>
+
+      <div id="list-alert" class="alert"></div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Project ID</th>
+              <th>Customer ID</th>
+              <th>Source</th>
+              <th>Score</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="doc-table-body">
+            <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: TEST SEARCH -->
+    <div class="page" id="page-test">
+      <h2 class="page-title">Test Search</h2>
+      <p class="page-desc">Simulate exactly what IBM watsonx Orchestrate sends to the knowledge base. Enter a question and the session context to see which documents are returned.</p>
+
+      <div class="card">
+        <div class="form-row">
+          <div class="field">
+            <label>Project ID (filter)</label>
+            <input type="text" id="t-project" placeholder="e.g. proj-42" />
+          </div>
+          <div class="field">
+            <label>Customer ID (filter)</label>
+            <input type="text" id="t-customer" placeholder="e.g. cust-99" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Search Query <span class="required">*</span></label>
+          <input type="text" id="t-query" placeholder="e.g. What are the project deliverables?" />
+        </div>
+        <button class="btn btn-primary" onclick="testSearch()">Search</button>
+        <div style="margin-top:8px;font-size:12px;color:#8d8d8d">Leave Project ID and Customer ID blank to search public documents only.</div>
+      </div>
+
+      <div id="test-alert" class="alert"></div>
+      <div id="test-results"></div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+  const API = 'http://localhost:8000';
+
+  // ── Navigation ──────────────────────────────────────────────────────────
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    event.target.classList.add('active');
+    if (name === 'list') loadDocuments();
+  }
+
+  // ── Service health check ────────────────────────────────────────────────
+  async function checkService() {
+    try {
+      const r = await fetch(API + '/');
+      const j = await r.json();
+      document.getElementById('service-status').innerHTML =
+        j.status === 'ok' ? '🟢 Service running' : '🔴 Service error';
+    } catch {
+      document.getElementById('service-status').innerHTML = '🔴 Cannot connect';
+    }
+    loadStats();
+  }
+
+  async function loadStats() {
+    try {
+      const r = await fetch(API + '/api/documents');
+      const j = await r.json();
+      document.getElementById('stat-total').textContent = j.total;
+    } catch {}
+  }
+
+  // ── Upload ──────────────────────────────────────────────────────────────
+  async function uploadDocument(e) {
+    e.preventDefault();
+    const btn = document.getElementById('upload-btn');
+    btn.innerHTML = '<span class="spinner"></span> Uploading...';
+    btn.disabled = true;
+
+    const payload = {
+      project_id:  document.getElementById('f-project').value.trim() || null,
+      customer_id: document.getElementById('f-customer').value.trim() || null,
+      title:       document.getElementById('f-title').value.trim(),
+      body:        document.getElementById('f-body').value.trim(),
+      url:         document.getElementById('f-url').value.trim(),
+      source:      document.getElementById('f-source').value,
+      score:       parseFloat(document.getElementById('f-score').value) || 0.90,
+    };
+
+    try {
+      const r = await fetch(API + '/api/documents/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const j = await r.json();
+      const el = document.getElementById('upload-alert');
+      if (r.ok) {
+        el.className = 'alert success';
+        el.textContent = `✅ "${j.title}" uploaded successfully. Total documents: ${j.total_documents}`;
+        clearForm();
+        loadStats();
+      } else {
+        el.className = 'alert error';
+        el.textContent = `❌ Error: ${j.detail || 'Upload failed.'}`;
+      }
+    } catch (err) {
+      const el = document.getElementById('upload-alert');
+      el.className = 'alert error';
+      el.textContent = '❌ Cannot connect to the service. Make sure python custom-kb-service\\main.py is running.';
+    }
+
+    btn.innerHTML = 'Upload Document';
+    btn.disabled = false;
+  }
+
+  function clearForm() {
+    ['f-project','f-customer','f-title','f-body','f-url'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('f-score').value = '0.90';
+    document.getElementById('f-source').value = 'manual_upload';
+  }
+
+  // ── Document list ───────────────────────────────────────────────────────
+  async function loadDocuments() {
+    const tbody = document.getElementById('doc-table-body');
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Loading...</td></tr>';
+    try {
+      const r = await fetch(API + '/api/documents');
+      const j = await r.json();
+      document.getElementById('stat-total').textContent = j.total;
+      if (j.documents.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No documents found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = j.documents.map(doc => {
+        const isPublic = !doc.project_id && !doc.customer_id;
+        const proj = isPublic
+          ? '<span class="badge badge-public">PUBLIC</span>'
+          : `<span class="badge badge-blue">${doc.project_id}</span>`;
+        const cust = isPublic
+          ? '<span class="badge badge-public">PUBLIC</span>'
+          : `<span class="badge badge-green">${doc.customer_id}</span>`;
+        const src  = `<span class="badge badge-gray">${doc.source || '—'}</span>`;
+        const pct  = Math.round((doc.score || 0) * 100);
+        const score = `<div class="score-bar">
+          <div class="score-bg"><div class="score-fill" style="width:${pct}%"></div></div>
+          <span style="font-size:11px;color:#57606a;min-width:28px">${doc.score}</span>
+        </div>`;
+        const safeTitle = encodeURIComponent(doc.title);
+        return `<tr>
+          <td style="max-width:220px">
+            <div style="font-weight:600;color:#0F3460">${doc.title}</div>
+            ${doc.url ? `<div style="font-size:11px;color:#8d8d8d;margin-top:2px"><a href="${doc.url}" target="_blank" style="color:#78a9ff">${doc.url.substring(0,50)}${doc.url.length>50?'…':''}</a></div>` : ''}
+          </td>
+          <td>${proj}</td>
+          <td>${cust}</td>
+          <td>${src}</td>
+          <td>${score}</td>
+          <td><button class="btn btn-danger" onclick="deleteDocument('${doc.title.replace(/'/g,"\\'")}')">Delete</button></td>
+        </tr>`;
+      }).join('');
+    } catch {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-state">❌ Cannot connect to service.</td></tr>';
+    }
+  }
+
+  async function deleteDocument(title) {
+    if (!confirm(`Delete "${title}"?`)) return;
+    try {
+      const r = await fetch(API + '/api/documents/' + encodeURIComponent(title), { method: 'DELETE' });
+      const j = await r.json();
+      const el = document.getElementById('list-alert');
+      el.className = r.ok ? 'alert success' : 'alert error';
+      el.textContent = r.ok ? `✅ ${j.message}` : `❌ ${j.detail}`;
+      loadDocuments();
+    } catch {
+      document.getElementById('list-alert').className = 'alert error';
+      document.getElementById('list-alert').textContent = '❌ Cannot connect to service.';
+    }
+  }
+
+  // ── Test search ─────────────────────────────────────────────────────────
+  async function testSearch() {
+    const query   = document.getElementById('t-query').value.trim();
+    const project = document.getElementById('t-project').value.trim();
+    const customer= document.getElementById('t-customer').value.trim();
+    if (!query) { alert('Please enter a search query.'); return; }
+
+    const parts = [];
+    if (project)  parts.push('project_id='  + project);
+    if (customer) parts.push('customer_id=' + customer);
+    const payload = { query, ...(parts.length ? { filter: parts.join(',') } : {}) };
+
+    document.getElementById('test-results').innerHTML = '<div style="color:#8d8d8d;padding:16px">Searching...</div>';
+    document.getElementById('test-alert').className = 'alert';
+
+    try {
+      const r = await fetch(API + '/api/knowledge-base', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const j = await r.json();
+      const results = j.search_results || [];
+
+      const el = document.getElementById('test-alert');
+      el.className = 'alert info';
+      el.textContent = `Found ${results.length} document(s) for query: "${query}"` +
+        (parts.length ? `  |  Filter: ${parts.join(', ')}` : '  |  No filter (public documents only)');
+
+      if (results.length === 0) {
+        document.getElementById('test-results').innerHTML =
+          '<div style="text-align:center;padding:32px;color:#8d8d8d">No documents matched. Try a different query or check the project_id / customer_id.</div>';
+        return;
+      }
+
+      document.getElementById('test-results').innerHTML = results.map(doc => `
+        <div class="search-result">
+          <div class="doc-title">📄 ${doc.title}</div>
+          <div class="doc-body">${doc.body.substring(0, 200)}${doc.body.length > 200 ? '…' : ''}</div>
+          <div class="doc-meta">
+            Score: ${doc.result_metadata?.score ?? '—'} &nbsp;|&nbsp;
+            Source: ${doc.result_metadata?.source ?? '—'} &nbsp;|&nbsp;
+            ${doc.url ? `<a href="${doc.url}" target="_blank" style="color:#0F3460">${doc.url}</a>` : 'No URL'}
+          </div>
+        </div>
+      `).join('');
+    } catch {
+      document.getElementById('test-alert').className = 'alert error';
+      document.getElementById('test-alert').textContent = '❌ Cannot connect to service.';
+      document.getElementById('test-results').innerHTML = '';
+    }
+  }
+
+  // ── Init ─────────────────────────────────────────────────────────────────
+  checkService();
+  setInterval(checkService, 10000);
+</script>
+</body>
+</html>

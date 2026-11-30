@@ -1,0 +1,196 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Context-Aware Custom Knowledge Base — IBM watsonx Orchestrate</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;background:#fff;color:#1f2328}
+  .wrap{max-width:760px;margin:0 auto;padding:32px 24px}
+  h1{font-size:22px;font-weight:700;color:#1f2328;margin-bottom:4px}
+  .subtitle{font-size:13px;color:#57606a;margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid #e5e7eb}
+  h2{font-size:15px;font-weight:600;color:#1f2328;margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid #e5e7eb}
+  h3{font-size:13px;font-weight:600;color:#1f2328;margin:16px 0 6px}
+  p{margin-bottom:10px;color:#1f2328}
+  .badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+  .badge-green{background:#dcfce7;color:#15803d}
+  .badge-blue{background:#dbeafe;color:#1d4ed8}
+  .badge-purple{background:#ede9fe;color:#6d28d9}
+  .badge-gray{background:#f1f5f9;color:#475569}
+  .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+  .status-card{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:12px}
+  .status-card .label{font-size:11px;color:#57606a;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+  .status-card .value{font-size:13px;font-weight:600;color:#1f2328}
+  .status-card .check{color:#16a34a;font-size:15px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px}
+  th{background:#f7f8fa;padding:8px 10px;text-align:left;font-weight:600;border:1px solid #e5e7eb;color:#1f2328}
+  td{padding:7px 10px;border:1px solid #e5e7eb;vertical-align:top;color:#1f2328}
+  tr:nth-child(even) td{background:#fafafa}
+  .pass{color:#16a34a;font-weight:600}
+  .block{color:#dc2626;font-weight:600}
+  .arch{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:16px;font-family:"Consolas","Courier New",monospace;font-size:12px;line-height:1.8;color:#374151;margin-bottom:16px;white-space:pre}
+  .cmd{background:#1e293b;color:#e2e8f0;border-radius:6px;padding:12px 14px;font-family:"Consolas","Courier New",monospace;font-size:12px;line-height:1.7;margin:8px 0 14px;white-space:pre-wrap}
+  .cmd .comment{color:#64748b}
+  .file{font-family:"Consolas","Courier New",monospace;font-size:12px;background:#f1f5f9;padding:1px 5px;border-radius:3px;color:#0f172a}
+  .section-row{display:flex;gap:16px;margin-bottom:16px}
+  .section-col{flex:1}
+  .alert{background:#fef9c3;border:1px solid #fde047;border-radius:6px;padding:10px 14px;font-size:13px;color:#713f12;margin-bottom:16px}
+  .stage-list{list-style:none;padding:0}
+  .stage-list li{padding:5px 0;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:8px;font-size:13px}
+  .stage-list li:last-child{border-bottom:none}
+  .tick{color:#16a34a;font-size:15px;min-width:16px}
+  .num{color:#57606a;font-size:11px;min-width:28px}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid #e5e7eb;text-align:center;font-size:12px;color:#57606a}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Context-Aware Custom Knowledge Base</h1>
+  <div class="subtitle">IBM watsonx Orchestrate · ADK 2.20.0 · Python 3.13 · FastAPI · ngrok · au-syd region · Built 30 Nov 2026</div>
+
+  
+  <h2>Live System Status</h2>
+  <div class="status-grid">
+    <div class="status-card"><div class="label">Search Service</div><div class="value"><span class="check">✓</span> Running on port 8000</div></div>
+    <div class="status-card"><div class="label">ngrok Tunnel</div><div class="value"><span class="check">✓</span> motivator-waggle-clubhouse.ngrok-free.dev</div></div>
+    <div class="status-card"><div class="label">Knowledge Base</div><div class="value"><span class="check">✓</span> project_knowledge_base · Ready: True</div></div>
+    <div class="status-card"><div class="label">Agent</div><div class="value"><span class="check">✓</span> knowledge_agent · ID: 37bdbccc…</div></div>
+    <div class="status-card"><div class="label">Connection</div><div class="value"><span class="check">✓</span> custom_kb_connection · credentials set</div></div>
+    <div class="status-card"><div class="label">IBM Environment</div><div class="value"><span class="check">✓</span> wxo-kb · au-syd · authenticated</div></div>
+  </div>
+
+  
+  <h2>Test Results — 26 / 26 Passing</h2>
+  <div class="section-row">
+    <div class="section-col">
+      <h3>Unit Tests (pytest) — 12 / 12</h3>
+      <table>
+        <tr><th>Test</th><th>Result</th></tr>
+        <tr><td>T01 Authorised project access</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>T02 Cross-project blocked</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>T03 Invalid customer ID</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>T04 Missing project_id → public only</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>T05 Missing customer_id</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>T06 Empty search results</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>T07 Cross-customer blocked</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>T08 Cross-project isolation</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>T09 Empty query rejected (422)</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>T10 Health check</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>T11 Response schema (IBM contract)</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>T12 Public documents always visible</td><td><span class="pass">PASS</span></td></tr>
+      </table>
+    </div>
+    <div class="section-col">
+      <h3>E2E &amp; Security Tests — 14 / 14</h3>
+      <table>
+        <tr><th>Test</th><th>Result</th></tr>
+        <tr><td>E01 Health check (live)</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>E02 Authorised search returns docs</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>E03 Cross-project blocked (live)</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>E04 Cross-customer blocked (live)</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>E05 Invalid customer no leak</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>E06 Public doc always visible</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>E07 Empty query → 422</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>E08 IBM response schema correct</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>E09 result_metadata present</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>E10 proj-101/cust-200 isolation</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>S01 No filter → no restricted leak</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>S02 Query text injection blocked</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>S03 Partial filter scoped correctly</td><td><span class="pass">PASS</span></td></tr>
+        <tr><td>S04 Fake project → 0 results</td><td><span class="pass">PASS</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  
+  <h2>System Architecture</h2>
+  <div class="arch">Browser (pre:send event)
+    │  context: { project_id: "proj-42", customer_id: "cust-99" }
+    ▼
+IBM watsonx Orchestrate Agent  [knowledge_agent]
+    │  context_access_enabled: true
+    │  context_variables: [project_id, customer_id]
+    ▼
+Custom Knowledge Base  [project_knowledge_base]
+    │  filter: "project_id={project_id},customer_id={customer_id}"
+    ▼
+Knowledge Connection  [custom_kb_connection]
+    │  HTTPS POST → ngrok tunnel → localhost:8000
+    ▼
+Python FastAPI Search Service  [main.py]
+    │  Parses filter · enforces RBAC · returns matching docs only
+    ▼
+RAG Response with Citations</div>
+
+  
+  <h2>All 12 Stages Completed</h2>
+  <ul class="stage-list">
+    <li><span class="num">01</span><span class="tick">✓</span>Inspect workspace and official IBM repository</li>
+    <li><span class="num">02</span><span class="tick">✓</span>Prepare Python environment and IBM ADK 2.20.0</li>
+    <li><span class="num">03</span><span class="tick">✓</span>Implement custom Python search service (FastAPI)</li>
+    <li><span class="num">04</span><span class="tick">✓</span>Test custom search service independently (12 tests)</li>
+    <li><span class="num">05</span><span class="tick">✓</span>Configure custom knowledge base YAML</li>
+    <li><span class="num">06</span><span class="tick">✓</span>Configure IBM knowledge connection YAML</li>
+    <li><span class="num">07</span><span class="tick">✓</span>Import and verify knowledge base (Ready: True)</li>
+    <li><span class="num">08</span><span class="tick">✓</span>Configure and import AI agent (ID: 37bdbccc…)</li>
+    <li><span class="num">09</span><span class="tick">✓</span>Configure webchat session context variables</li>
+    <li><span class="num">10</span><span class="tick">✓</span>Run end-to-end testing (10 live tests pass)</li>
+    <li><span class="num">11</span><span class="tick">✓</span>Perform security testing (4 attack scenarios blocked)</li>
+    <li><span class="num">12</span><span class="tick">✓</span>Complete README + step-by-step guide documentation</li>
+  </ul>
+
+  
+  <h2>Project Files</h2>
+  <table>
+    <tr><th>File</th><th>Purpose</th></tr>
+    <tr><td><span class="file">custom-kb-service/main.py</span></td><td>FastAPI search service — RBAC filtering engine</td></tr>
+    <tr><td><span class="file">wxo-artifacts/agent/knowledge_agent.yaml</span></td><td>Agent definition with context variables</td></tr>
+    <tr><td><span class="file">wxo-artifacts/connections/knowledge_connection.yaml</span></td><td>IBM connection pointing to ngrok tunnel</td></tr>
+    <tr><td><span class="file">wxo-artifacts/knowledge-base/custom-kb.yaml</span></td><td>KB with dynamic filter expression</td></tr>
+    <tr><td><span class="file">custom-kb-service/embeded_agent.html</span></td><td>Webchat page with pre:send context injection</td></tr>
+    <tr><td><span class="file">tests/test_search_service.py</span></td><td>12 automated pytest tests</td></tr>
+    <tr><td><span class="file">STEP_BY_STEP_GUIDE.md</span></td><td>Complete beginner guide (this document)</td></tr>
+    <tr><td><span class="file">README.md</span></td><td>Full technical reference</td></tr>
+    <tr><td><span class="file">requirements.txt</span></td><td>All Python dependencies</td></tr>
+  </table>
+
+  
+  <h2>Quick Start (Every Session)</h2>
+  <h3>Terminal 1 — Start the search service</h3>
+  <div class="cmd">.venv\Scripts\Activate.ps1
+python custom-kb-service\main.py</div>
+  <h3>Terminal 2 — Start the ngrok tunnel</h3>
+  <div class="cmd">ngrok http 8000
+<span class="comment"># Copy the https://xxxx.ngrok-free.app URL shown</span></div>
+  <h3>Terminal 3 — Authenticate IBM ADK and import</h3>
+  <div class="cmd">orchestrate env activate wxo-kb --api-key YOUR_API_KEY
+<span class="comment"># Only needed if ngrok URL changed:</span>
+orchestrate connections import --file wxo-artifacts\connections\knowledge_connection.yaml
+orchestrate knowledge-bases import --file wxo-artifacts\knowledge-base\custom-kb.yaml --app-id custom_kb_connection</div>
+  <h3>Run all tests</h3>
+  <div class="cmd">.venv\Scripts\pytest.exe tests\ -v
+<span class="comment"># Expected: 12 passed</span></div>
+
+  
+  <h2>Sample Documents (Test Data)</h2>
+  <table>
+    <tr><th>project_id</th><th>customer_id</th><th>Documents</th></tr>
+    <tr><td>proj-42</td><td>cust-99</td><td>Acme Project Deliverables · Project Phoenix Onboarding · Acme Escalation Policy</td></tr>
+    <tr><td>proj-43</td><td>cust-100</td><td>Beta Project Deliverables</td></tr>
+    <tr><td>proj-101</td><td>cust-200</td><td>Project Alpha Architecture</td></tr>
+    <tr><td><em>none</em></td><td><em>none</em></td><td>General IT Security Policy (public — always visible)</td></tr>
+  </table>
+
+  
+  <div class="alert">
+    <strong>Two values still needed for webchat:</strong> Fill in <span class="file">&lt;ORCHESTRATION_ID&gt;</span> and <span class="file">&lt;CRN&gt;</span> in <span class="file">embeded_agent.html</span>.
+    Find them in the IBM Cloud UI → watsonx Orchestrate → Settings → Channels → Web channel.
+    The Agent ID is already filled in: <span class="file">37bdbccc-8908-4e2c-9699-76dec45e8790</span>.
+  </div>
+
+  <footer>Made with IBM Bob</footer>
+</div>
+</body>
+</html>

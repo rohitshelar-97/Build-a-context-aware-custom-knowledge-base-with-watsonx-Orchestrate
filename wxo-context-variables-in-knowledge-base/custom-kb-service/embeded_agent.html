@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Context-Aware KB — IBM watsonx Orchestrate</title>
+  <style>
+    body { margin: 0; font-family: -apple-system, "Segoe UI", sans-serif; background: #f4f4f4; }
+    .info-panel {
+      position: fixed; top: 0; left: 0; width: 320px; height: 100vh;
+      background: #161616; color: #f4f4f4; padding: 24px 20px;
+      overflow-y: auto; z-index: 100; box-sizing: border-box;
+    }
+    .info-panel h1 { font-size: 15px; font-weight: 600; color: #78a9ff; margin-bottom: 4px; }
+    .info-panel .sub { font-size: 11px; color: #8d8d8d; margin-bottom: 20px; }
+    .info-panel h2 { font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .06em; color: #8d8d8d; margin: 16px 0 6px; }
+    .chip { display: inline-block; background: #262626; border: 1px solid #393939;
+      border-radius: 4px; padding: 3px 8px; font-size: 11px; color: #f4f4f4;
+      margin: 2px 2px 2px 0; font-family: "Consolas", monospace; }
+    .chip.green { border-color: #42be65; color: #42be65; }
+    .chip.blue  { border-color: #78a9ff; color: #78a9ff; }
+    .divider { border: none; border-top: 1px solid #393939; margin: 16px 0; }
+    .sample { background: #262626; border-left: 2px solid #78a9ff;
+      padding: 8px 10px; margin: 6px 0; border-radius: 0 4px 4px 0; cursor: pointer; }
+    .sample:hover { background: #333; }
+    .sample .label { font-size: 10px; color: #8d8d8d; }
+    .sample .text  { font-size: 12px; color: #f4f4f4; margin-top: 2px; }
+    .ctx { font-size: 10px; color: #42be65; margin-top: 4px; }
+    .warn { background: #2d2200; border: 1px solid #f1c21b;
+      border-radius: 4px; padding: 10px 12px; font-size: 11px; color: #f1c21b; margin-top: 12px; }
+    #root { margin-left: 320px; height: 100vh; }
+  </style>
+
+  <script>
+    // ─────────────────────────────────────────────────────────────────────────
+    // CONTEXT INJECTION — pre:send event
+    // This runs before every message is sent to the agent.
+    // In production: replace hardcoded values with server-side session values.
+    // ─────────────────────────────────────────────────────────────────────────
+    var CURRENT_PROJECT  = "proj-42";   // Change to test different contexts
+    var CURRENT_CUSTOMER = "cust-99";   // Change to test different contexts
+
+    function preSendHandler(event, instance) {
+      event.message.context = {
+        ...event.message.context,
+        project_id:  CURRENT_PROJECT,
+        customer_id: CURRENT_CUSTOMER
+      };
+      console.log("[wxo] Context injected →", event.message.context);
+    }
+
+    function onChatLoad(instance) {
+      instance.on('pre:send', preSendHandler);
+      console.log("[wxo] knowledge_agent loaded. Context variables active.");
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // WATSONX ORCHESTRATE CONFIGURATION
+    //
+    // Two values still need to be filled in from the IBM Cloud UI:
+    //   orchestrationID → watsonx Orchestrate UI → Settings → Channels → Web channel
+    //   crn             → IBM Cloud → Resource list → your instance → CRN field
+    //
+    // Everything else is already configured for your deployment.
+    // ─────────────────────────────────────────────────────────────────────────
+    window.wxOConfiguration = {
+      orchestrationID:    "<ORCHESTRATION_ID>",
+      hostURL:            "https://au-syd.watson-orchestrate.cloud.ibm.com",
+      rootElementID:      "root",
+      deploymentPlatform: "ibmcloud",
+      crn:                "<CRN>",
+      chatOptions: {
+        agentId: "37bdbccc-8908-4e2c-9699-76dec45e8790",
+        onLoad:  onChatLoad
+      },
+      layout: {
+        form: "fullscreen-overlay",
+        showOrchestrateHeader: true
+      }
+    };
+
+    // Load the watsonx Orchestrate webchat script
+    const script = document.createElement('script');
+    script.src = window.wxOConfiguration.hostURL + '/wxochat/wxoLoader.js?embed=true';
+    script.addEventListener('load', function () { wxoLoader.init(); });
+    document.head.appendChild(script);
+  </script>
+</head>
+
+<body>
+
+  <!-- ── INFO PANEL (left sidebar) ── -->
+  <div class="info-panel">
+    <h1>Context-Aware Knowledge Base</h1>
+    <div class="sub">IBM watsonx Orchestrate · au-syd</div>
+
+    <h2>Live Status</h2>
+    <span class="chip green">● Agent deployed</span>
+    <span class="chip green">● KB Ready: True</span>
+    <span class="chip green">● Connection active</span>
+    <span class="chip green">● Tunnel live</span>
+
+    <hr class="divider">
+
+    <h2>Active Session Context</h2>
+    <span class="chip blue">project_id = proj-42</span>
+    <span class="chip blue">customer_id = cust-99</span>
+    <p style="font-size:11px;color:#8d8d8d;margin-top:8px;">
+      These values are injected into every message via the <code style="color:#78a9ff">pre:send</code> event.
+      IBM watsonx Orchestrate passes them to the knowledge base filter.
+    </p>
+
+    <hr class="divider">
+
+    <h2>Deployment</h2>
+    <div style="font-size:11px;color:#8d8d8d;line-height:1.7">
+      <div>Agent ID</div>
+      <div class="chip" style="font-size:10px;word-break:break-all">37bdbccc-8908-4e2c-9699-76dec45e8790</div>
+      <div style="margin-top:8px">Knowledge Base</div>
+      <div class="chip">project_knowledge_base</div>
+      <div style="margin-top:8px">Connection</div>
+      <div class="chip">custom_kb_connection</div>
+      <div style="margin-top:8px">Tunnel</div>
+      <div class="chip" style="font-size:9px">motivator-waggle-clubhouse.ngrok-free.dev</div>
+    </div>
+
+    <hr class="divider">
+
+    <h2>Sample Questions to Try</h2>
+
+    <div class="sample">
+      <div class="label">Deliverables</div>
+      <div class="text">What are the deliverables for this project?</div>
+      <div class="ctx">→ Returns Acme project docs (proj-42/cust-99)</div>
+    </div>
+
+    <div class="sample">
+      <div class="label">Onboarding</div>
+      <div class="text">How do I set up my development environment?</div>
+      <div class="ctx">→ Returns Project Phoenix onboarding guide</div>
+    </div>
+
+    <div class="sample">
+      <div class="label">Support</div>
+      <div class="text">How do I escalate a support issue?</div>
+      <div class="ctx">→ Returns Acme escalation policy</div>
+    </div>
+
+    <div class="sample">
+      <div class="label">Company Policy</div>
+      <div class="text">What is the MFA and security policy?</div>
+      <div class="ctx">→ Returns public IT security policy</div>
+    </div>
+
+    <hr class="divider">
+
+    <h2>How it works</h2>
+    <p style="font-size:11px;color:#8d8d8d;line-height:1.6">
+      1. You type a question<br>
+      2. <code style="color:#78a9ff">pre:send</code> adds project_id + customer_id<br>
+      3. Agent passes them to the KB filter<br>
+      4. Search service returns only your docs<br>
+      5. Agent answers with citations
+    </p>
+
+    <div class="warn">
+      ⚠ Fill in &lt;ORCHESTRATION_ID&gt; and &lt;CRN&gt; in the script above to activate the chat widget.
+      Get them from the IBM Cloud UI.
+    </div>
+  </div>
+
+  <!-- ── CHAT WIDGET ROOT ── -->
+  <div id="root"></div>
+
+</body>
+</html>
